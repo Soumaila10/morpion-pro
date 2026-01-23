@@ -111,7 +111,10 @@ def select_board_size(cookie_manager):
     # Authenticated View
     st.sidebar.write(f"👤 Connecté en tant que **{st.session_state['username']}**")
     if st.sidebar.button("Se déconnecter"):
-        cookie_manager.delete("morpion_user")
+        try:
+            cookie_manager.delete("morpion_user")
+        except:
+            pass
         st.session_state["just_logged_out"] = True
         del st.session_state["username"]
         if "game_id" in st.session_state: del st.session_state["game_id"]

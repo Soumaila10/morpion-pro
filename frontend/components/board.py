@@ -40,7 +40,7 @@ def draw_board(size):
                                 "game_id": game_id,
                                 "row": i,
                                 "col": j,
-                                "player": "X"
+                                "player": st.session_state.get("my_role", "X")
                             }
                             res = requests.post(f"{API_URL}/game/move", json=payload)
                             if res.status_code == 200:

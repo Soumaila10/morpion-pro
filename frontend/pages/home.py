@@ -110,10 +110,14 @@ def select_board_size(cookie_manager):
     st.sidebar.write(f"👤 Connecté en tant que **{st.session_state['username']}**")
     if st.sidebar.button("Se déconnecter"):
         cookie_manager.delete("morpion_user")
-        import time
-        time.sleep(1) # Critical for cookie sync
+        st.session_state["logout_clicked"] = True
         del st.session_state["username"]
         if "game_id" in st.session_state: del st.session_state["game_id"]
+        st.rerun()
+
+    if st.session_state.get("logout_clicked"):
+        # Prevent auto-relogin loops
+        del st.session_state["logout_clicked"]
         st.rerun()
 
     tab_create, tab_join = st.tabs(["🆕 Créer une partie", "🤝 Rejoindre"])

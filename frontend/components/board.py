@@ -12,12 +12,12 @@ def draw_board(size):
             # Key must be unique for each button
             btn_key = f"{i}-{j}"
             
-            # Determine button label with Python Theme
+            # Determine button label with Neon Theme
             val = st.session_state.board[i][j]
             if val == "X":
-                label = "🐍"
+                label = "❌"
             elif val == "O":
-                label = "🤖"
+                label = "⭕"
             else:
                 label = " "
             

@@ -174,6 +174,9 @@ if __name__ == "__main__":
                 st.session_state.board = game_state["board"]
                 
                 # Check status
+                # Check status
+                st.session_state["players_info"] = game_state["players"]
+
                 if game_state["status"] == "waiting":
                     st.info("⏳ En attente d'un adversaire... Partagez l'ID ci-dessus.")
                     if st.button("Rafraîchir"): st.rerun()
@@ -206,11 +209,18 @@ if __name__ == "__main__":
         
         # Game Over Message
         if st.session_state.get("game_over"):
-            winner = st.session_state.get("winner")
-            if winner == "Draw":
+            winner_symbol = st.session_state.get("winner")
+            if winner_symbol == "Draw":
                 st.warning("🏁 Match Nul ! Personne n'a gagné.")
             else:
-                st.success(f"🎉 Félicitations ! Le joueur {winner} a gagné !")
+                # Resolve player name
+                players = st.session_state.get("players_info", {})
+                if winner_symbol == "X":
+                    winner_name = players.get("player1", "Joueur 1")
+                else:
+                    winner_name = players.get("player2", "Joueur 2")
+                
+                st.success(f"🎉 Félicitations ! {winner_name} a gagné !")
                 
         st.markdown("---")
         

@@ -1,6 +1,8 @@
 import streamlit as st
 import requests
 import os
+import datetime
+import extra_streamlit_components as stx
 
 # Configuration
 API_URL = os.getenv("API_URL", "http://localhost:8010")
@@ -21,6 +23,18 @@ load_css()
 def select_board_size():
     st.title("Morpion Avancé 🎮")
     st.markdown("Bienvenue sur le jeu de Morpion Professionnel.")
+    
+    # Cookie Manager (Session Persistence)
+    cookie_manager = stx.CookieManager()
+    
+    # Try to recover session from cookie if not already logged in
+    # Note: stx.CookieManager needs a moment to load cookies on first run, sometimes requires rerun.
+    if "username" not in st.session_state:
+        cookie_user = cookie_manager.get(cookie="morpion_user")
+        if cookie_user:
+            st.session_state["username"] = cookie_user
+            st.toast(f"👋 Re-bonjour {cookie_user} (Session restaurée)")
+            st.rerun()
     
     with st.expander("📖 Comment jouer ? (Règles)"):
         st.markdown("""
@@ -51,6 +65,11 @@ def select_board_size():
                         res = requests.post(f"{API_URL}/auth/login", json={"username": username, "password": password})
                         if res.status_code == 200:
                             st.session_state["username"] = username
+                            
+                            # Set Cookie (5 minutes)
+                            expires = datetime.datetime.now() + datetime.timedelta(minutes=5)
+                            cookie_manager.set("morpion_user", username, expires_at=expires)
+                            
                             st.success(f"Bienvenue {username} !")
                             st.rerun()
                         else:
@@ -100,6 +119,7 @@ def select_board_size():
     # Authenticated View
     st.sidebar.write(f"👤 Connecté en tant que **{st.session_state['username']}**")
     if st.sidebar.button("Se déconnecter"):
+        cookie_manager.delete("morpion_user") # Delete cookie
         del st.session_state["username"]
         if "game_id" in st.session_state: del st.session_state["game_id"]
         st.rerun()

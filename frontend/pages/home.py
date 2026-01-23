@@ -25,7 +25,8 @@ def select_board_size(cookie_manager):
     st.markdown("Bienvenue sur le jeu de Morpion Professionnel.")
     
     # Try to recover session from cookie if not already logged in
-    if "username" not in st.session_state:
+    # Prevent auto-login if user just logged out
+    if "username" not in st.session_state and not st.session_state.get("just_logged_out"):
         # Give it a small delay? No, get() is usually fine if component loaded.
         cookie_user = cookie_manager.get(cookie="morpion_user")
         if cookie_user:
@@ -62,6 +63,7 @@ def select_board_size(cookie_manager):
                         res = requests.post(f"{API_URL}/auth/login", json={"username": username, "password": password})
                         if res.status_code == 200:
                             st.session_state["username"] = username
+                            st.session_state["just_logged_out"] = False # Reset flag
                             
                             # Set Cookie (5 minutes)
                             expires = datetime.datetime.now() + datetime.timedelta(minutes=5)
@@ -110,7 +112,7 @@ def select_board_size(cookie_manager):
     st.sidebar.write(f"👤 Connecté en tant que **{st.session_state['username']}**")
     if st.sidebar.button("Se déconnecter"):
         cookie_manager.delete("morpion_user")
-        st.session_state["logout_clicked"] = True
+        st.session_state["just_logged_out"] = True
         del st.session_state["username"]
         if "game_id" in st.session_state: del st.session_state["game_id"]
         st.rerun()

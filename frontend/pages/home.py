@@ -57,6 +57,10 @@ def select_board_size():
                             st.error(res.json().get("detail", "Erreur de connexion"))
                     except Exception as e:
                         st.error(f"Erreur serveur: {e}")
+                        if 'res' in locals():
+                            st.warning(f"Status Details: {res.status_code}")
+                            with st.expander("Voir le contenu de la réponse"):
+                                st.code(res.text)
 
         with tab2:
             with st.form("register_form"):

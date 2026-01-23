@@ -29,7 +29,10 @@ def draw_board(size):
                 if not disabled:
                     # Call API
                     import requests
-                    API_URL = "http://localhost:8010"
+                    import os
+                    API_URL = os.getenv("API_URL", "http://localhost:8010")
+                    if "API_URL" in st.secrets:
+                        API_URL = st.secrets["API_URL"]
                     game_id = st.session_state.get("game_id")
                     if game_id:
                         try:

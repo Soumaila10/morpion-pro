@@ -20,16 +20,13 @@ from frontend.styles import load_css
 load_css()
 
 
-def select_board_size():
+def select_board_size(cookie_manager):
     st.title("Morpion Avancé 🎮")
     st.markdown("Bienvenue sur le jeu de Morpion Professionnel.")
     
-    # Cookie Manager (Session Persistence)
-    cookie_manager = stx.CookieManager()
-    
     # Try to recover session from cookie if not already logged in
-    # Note: stx.CookieManager needs a moment to load cookies on first run, sometimes requires rerun.
     if "username" not in st.session_state:
+        # Give it a small delay? No, get() is usually fine if component loaded.
         cookie_user = cookie_manager.get(cookie="morpion_user")
         if cookie_user:
             st.session_state["username"] = cookie_user
@@ -93,33 +90,28 @@ def select_board_size():
                         if res.status_code == 200:
                             st.success("Compte créé ! Connectez-vous maintenant.")
                         else:
-                            # Error formatting
                             try:
                                 detail = res.json().get("detail")
-                                if isinstance(detail, list): # Pydantic validation error
+                                if isinstance(detail, list):
                                     error_msg = ""
                                     for err in detail:
-                                        field = err.get("loc", ["Unknown"])[-1]
                                         msg = err.get("msg", "")
-                                        if field == "password" and "at least" in msg:
-                                            error_msg += "⚠️ Le mot de passe doit contenir au moins 6 caractères.\n"
-                                        elif field == "username" and "at least" in msg:
-                                            error_msg += "⚠️ Le pseudo doit contenir au moins 3 caractères.\n"
-                                        else:
-                                            error_msg += f"⚠️ Erreur sur {field}: {msg}\n"
+                                        error_msg += f"⚠️ {msg}\n"
                                     st.error(error_msg.strip())
                                 else:
-                                    st.error(detail) # Custom HTTP Exception (string)
+                                    st.error(detail)
                             except:
                                 st.error(f"Erreur: {res.text}")
                     except Exception as e:
                         st.error(f"Erreur serveur: {e}")
-        return None # Stop rendering game setup if not logged in
+        return None 
 
     # Authenticated View
     st.sidebar.write(f"👤 Connecté en tant que **{st.session_state['username']}**")
     if st.sidebar.button("Se déconnecter"):
-        cookie_manager.delete("morpion_user") # Delete cookie
+        cookie_manager.delete("morpion_user")
+        import time
+        time.sleep(1) # Critical for cookie sync
         del st.session_state["username"]
         if "game_id" in st.session_state: del st.session_state["game_id"]
         st.rerun()
@@ -146,7 +138,7 @@ def select_board_size():
                         data = response.json()
                         st.session_state["game_id"] = data["game_id"]
                         st.session_state["size"] = size
-                        st.session_state["my_role"] = "X" # Creator is P1
+                        st.session_state["my_role"] = "X"
                         st.success(f"Partie créée ! Code: {data['game_id']}")
                         st.rerun()
                     else: st.error(response.text)
@@ -163,7 +155,7 @@ def select_board_size():
                         data = res.json()
                         st.session_state["game_id"] = data["game_id"]
                         st.session_state["size"] = data["size"]
-                        st.session_state["my_role"] = "O" # Joiner is P2
+                        st.session_state["my_role"] = "O"
                         st.session_state["player2"] = st.session_state['username']
                         st.success("Rejoint avec succès !")
                         st.rerun()
@@ -173,8 +165,12 @@ def select_board_size():
     return size
 
 if __name__ == "__main__":
+    # Init cookie manager globally
+    cookie_manager = stx.CookieManager()
+
     if "game_id" not in st.session_state:
-        size = select_board_size()
+        # Pass manager to helper
+        size = select_board_size(cookie_manager)
     else:
         st.write(f"Partie en cours... (ID: `{st.session_state['game_id']}`)")
         
@@ -192,11 +188,9 @@ if __name__ == "__main__":
             if state_res.status_code == 200:
                 game_state = state_res.json()
                 st.session_state.board = game_state["board"]
+                st.session_state["players_info"] = game_state["players"]
                 
                 # Check status
-                # Check status
-                st.session_state["players_info"] = game_state["players"]
-
                 if game_state["status"] == "waiting":
                     st.info("⏳ En attente d'un adversaire... Partagez l'ID ci-dessus.")
                     if st.button("Rafraîchir"): st.rerun()
@@ -233,12 +227,9 @@ if __name__ == "__main__":
             if winner_symbol == "Draw":
                 st.warning("🏁 Match Nul ! Personne n'a gagné.")
             else:
-                # Resolve player name
                 players = st.session_state.get("players_info", {})
-                if winner_symbol == "X":
-                    winner_name = players.get("player1", "Joueur 1")
-                else:
-                    winner_name = players.get("player2", "Joueur 2")
+                winner_name = players.get("player1") if winner_symbol == "X" else players.get("player2")
+                if not winner_name: winner_name = f"Joueur {winner_symbol}"
                 
                 st.success(f"🎉 Félicitations ! {winner_name} a gagné !")
                 
@@ -254,7 +245,7 @@ if __name__ == "__main__":
                     if res.status_code == 200:
                         data = res.json()
                         st.session_state.board = data["board"]
-                        st.session_state["game_over"] = False # Reset game over if undone
+                        st.session_state["game_over"] = False 
                         st.session_state["winner"] = None
                         st.rerun()
                 except Exception as e:
@@ -262,6 +253,7 @@ if __name__ == "__main__":
 
         with c2:
             if st.button("🔄 Nouvelle Partie"):
+                # Clear relevant keys but KEEP USERNAME
                 for key in ["board", "game_id", "game_over", "winner"]:
                     if key in st.session_state:
                          del st.session_state[key]
@@ -269,5 +261,8 @@ if __name__ == "__main__":
                 
         with c3:
             if st.button("🚪 Quitter"):
-                st.session_state.clear()
+                # Only leave game, do NOT logout
+                for key in ["board", "game_id", "game_over", "winner"]:
+                    if key in st.session_state:
+                         del st.session_state[key]
                 st.rerun()

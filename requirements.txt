@@ -7,3 +7,5 @@ streamlit
 requests
 argon2-cffi
 pytest
+gunicorn
+extra-streamlit-components

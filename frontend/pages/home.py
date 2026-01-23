@@ -17,13 +17,13 @@ st.set_page_config(page_title="Morpion Pro", page_icon="🐍", layout="centered"
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../..')))
-from frontend.styles import load_css
+from frontend.styles import load_css, neon_header, neon_card
 load_css()
 
 
 def select_board_size(cookie_manager):
-    st.title("Morpion Avancé 🎮")
-    st.markdown("Bienvenue sur le jeu de Morpion Professionnel.")
+    # Fancy Tailwind Header
+    neon_header("Morpion Pro", "L'expérience Ultimate")
     
     # Try to recover session from cookie if not already logged in
     # Prevent auto-login if user just logged out
@@ -37,17 +37,28 @@ def select_board_size(cookie_manager):
     
     with st.expander("📖 Comment jouer ? (Règles)"):
         st.markdown("""
-        **But du jeu :** Aligner vos symboles avant l'adversaire.
-        
-        - **Grille 3x3** : Alignez **3** symboles (Ligne, Colonne ou Diagonale).
-        - **Grille 5x5** : Alignez **4** symboles pour gagner.
-        - **Grille 8x8** : Alignez **4** symboles pour gagner.
-        
-        **Modes de jeu :**
-        - Jouez en local (tours alternés sur le même écran).
-        - Jouez contre une IA (Intelligence Artificielle).
-        - **Nouveau** : Connectez-vous pour jouer en ligne !
-        """)
+        <div class="space-y-4 text-sm text-zinc-300">
+            <div class="flex items-start gap-3">
+                <div class="p-2 bg-zinc-800 rounded-lg">🎯</div>
+                <div>
+                    <strong class="text-white block">But du jeu</strong>
+                    Alignez vos symboles avant l'adversaire.
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div class="p-3 bg-zinc-800 rounded border border-zinc-700">
+                    <strong class="text-green-400">3x3</strong><br>3 alignés
+                </div>
+                <div class="p-3 bg-zinc-800 rounded border border-zinc-700">
+                    <strong class="text-blue-400">5x5</strong><br>4 alignés
+                </div>
+                <div class="p-3 bg-zinc-800 rounded border border-zinc-700">
+                    <strong class="text-pink-400">8x8</strong><br>4 alignés
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
     
 
 

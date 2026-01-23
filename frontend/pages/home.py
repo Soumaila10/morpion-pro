@@ -2,6 +2,7 @@ import streamlit as st
 import requests
 import os
 import datetime
+import random
 import extra_streamlit_components as stx
 
 # Configuration
@@ -48,8 +49,21 @@ def select_board_size(cookie_manager):
         - **Nouveau** : Connectez-vous pour jouer en ligne !
         """)
     
+
+
     # Auth System
     if "username" not in st.session_state:
+        st.info("💡 Nouveau ? Jouez immédiatement sans compte !")
+        if st.button("👤 Continuer en tant qu'Invité", type="primary"):
+             guest_name = f"Invité_{random.randint(1000, 9999)}"
+             st.session_state["username"] = guest_name
+             st.session_state["is_guest"] = True
+             st.success(f"Bienvenue {guest_name} !")
+             st.rerun()
+
+        st.markdown("---")
+        st.write("Ou connectez-vous pour sauvegarder votre historique :")
+        
         tab1, tab2 = st.tabs(["Connexion", "Inscription"])
         
         with tab1:

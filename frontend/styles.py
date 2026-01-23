@@ -108,7 +108,7 @@ def load_css():
 def neon_header(title, subtitle=""):
     st.markdown(f"""
     <div class="mb-10 text-center">
-        <h1 class="text-4xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-blue-500 mb-2">
+        <h1 class="text-4xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-blue-500 mb-2 drop-shadow-lg">
             {title}
         </h1>
         <p class="text-zinc-400 text-lg font-light tracking-widest uppercase">
@@ -119,13 +119,44 @@ def neon_header(title, subtitle=""):
 
 def neon_card(title, content):
     st.markdown(f"""
-    <div class="p-6 bg-zinc-900 rounded-xl border border-zinc-800 hover:border-green-500/50 transition duration-300 shadow-lg mb-6">
-        <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+    <div class="p-6 bg-zinc-900/80 backdrop-blur-md rounded-xl border border-zinc-800 hover:border-green-500/50 transition duration-300 shadow-lg mb-6 group">
+        <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2 group-hover:text-green-400 transition-colors">
              <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
              {title}
         </h3>
         <div class="text-zinc-300 space-y-2">
             {content}
         </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+def neon_status(text, type="info"):
+    colors = {
+        "info": "text-blue-400 border-blue-500/30 bg-blue-900/10",
+        "turn": "text-green-400 border-green-500/50 bg-green-900/20 shadow-[0_0_10px_rgba(0,255,163,0.1)]",
+        "wait": "text-yellow-400 border-yellow-500/30 bg-yellow-900/10",
+        "error": "text-red-400 border-red-500/50 bg-red-900/20"
+    }
+    c = colors.get(type, colors["info"])
+    icon = "⏳" if type=="wait" else "🎮" if type=="turn" else "ℹ️"
+    if type == "error": icon = "⚠️"
+    
+    st.markdown(f"""
+    <div class="px-4 py-3 rounded-lg border {c} flex items-center gap-3 mb-4">
+        <span class="text-xl">{icon}</span>
+        <span class="font-medium tracking-wide">{text}</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+def neon_victory_banner(winner_name):
+    st.markdown(f"""
+    <div class="p-8 rounded-2xl bg-gradient-to-br from-zinc-900 to-black border-2 border-green-500 shadow-[0_0_40px_rgba(0,255,163,0.2)] text-center mb-8 relative overflow-hidden">
+        <div class="absolute inset-0 bg-green-500/5 animate-pulse"></div>
+        <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 uppercase tracking-widest mb-2 relative z-10">
+            🏆 Victoire 🏆
+        </h2>
+        <p class="text-2xl text-white relative z-10">
+            Félicitations <strong class="text-green-400 drop-shadow-md">{winner_name}</strong> !
+        </p>
     </div>
     """, unsafe_allow_html=True)

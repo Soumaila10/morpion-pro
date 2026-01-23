@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pymongo
+pydantic
+python-dotenv
+streamlit
+requests
+argon2-cffi
+pytest

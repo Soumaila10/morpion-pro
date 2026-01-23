@@ -1,8 +1,13 @@
 import streamlit as st
 import requests
+import os
 
 # Configuration
-API_URL = "http://localhost:8010"
+API_URL = os.getenv("API_URL", "http://localhost:8010")
+# Attempt to read from Streamlit Secrets if env var not set (fallback)
+# but os.getenv usually catches standard env vars.
+if "API_URL" in st.secrets:
+    API_URL = st.secrets["API_URL"]
 
 st.set_page_config(page_title="Morpion Pro", page_icon="🐍", layout="centered")
 
